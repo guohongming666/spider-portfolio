@@ -2,6 +2,8 @@
 
 13 个 Python 爬虫与数据分析实战项目，覆盖 **静态页面解析 → 浏览器自动化 → 接口签名逆向 → 数据清洗 → 可视化大屏 → AI 分析** 的完整链路。
 
+> 🌐 **在线演示**：<https://guohongming666.github.io/spider-portfolio/> —— 4 个单文件交互工具（单词拼写 / 代码拼图 / 代码解释器 / 爬虫避坑手册）和 4 个数据可视化大屏，打开即可使用，无需安装。
+
 ## 目录
 
 | 编号 | 项目 | 主要内容 | 关键技术 |
@@ -96,6 +98,8 @@ Chaojiying_Client('YOUR_USERNAME', 'YOUR_PASSWORD', 'YOUR_SOFT_ID')
 ├── 11考研数据可视化/      考研数据可视化绘图.py、考研数据动态图表.py、数据 CSV 与 HTML
 ├── 12兼职岗位数据分析/    生成可视化大屏.py、岗位数据 CSV、大屏 HTML、对比分析报告
 ├── 13贝壳二手房数据获取/  贝壳二手房数据获取.py、tools/
+├── index.html            作品导航页（GitHub Pages 首页）
+├── web/                  4 个单文件交互工具（单词练习 / 代码拼图 / 代码解释器 / 爬虫避坑）
 ├── practice/              11 个爬虫练习项目（博客园/古文岛/微博/豆瓣/股票等，见 practice/README.md）
 └── ai-tools/              2 条 AI 工具流水线（房租数据流水线、AIGC 视频复刻，见 ai-tools/README.md）
 ```

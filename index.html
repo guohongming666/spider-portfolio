@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>郭宏名的作品集 · 在线演示</title>
+<meta name="description" content="Python 学习小工具与数据分析可视化作品的在线演示页。">
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --ink:#1b2437;
+    --muted:#6b7793;
+    --line:rgba(27,36,55,.08);
+    --brand:#2f6df6;
+    --shadow:0 10px 30px rgba(27,36,55,.08);
+    --shadow-hover:0 18px 44px rgba(27,36,55,.16);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #dfe9ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, #e7f7f2 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    padding:56px 20px 40px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header.hero{margin-bottom:44px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--brand);font-weight:600;margin-bottom:16px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--brand);border-radius:2px}
+  h1{
+    font-size:clamp(28px,4.4vw,44px);
+    line-height:1.25;font-weight:700;letter-spacing:-.02em;
+  }
+  h1 .accent{
+    background:linear-gradient(120deg,var(--brand),#12b5a4);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{margin-top:16px;max-width:660px;color:var(--muted);font-size:16px;line-height:1.75}
+  .stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+  .stat b{display:block;font-size:24px;font-weight:700}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  section{margin-top:52px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .sec-head h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{font-size:14px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  a.card{
+    display:flex;flex-direction:column;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;text-decoration:none;color:inherit;
+    box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  a.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:rgba(47,109,246,.28)}
+  a.card:focus-visible{outline:3px solid rgba(47,109,246,.45);outline-offset:2px}
+
+  .tile{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em;
+  }
+  .t-blue{background:linear-gradient(135deg,#4f8cff,#2f6df6)}
+  .t-violet{background:linear-gradient(135deg,#9a7bff,#6d4dfa)}
+  .t-teal{background:linear-gradient(135deg,#3fd0b8,#12b5a4)}
+  .t-amber{background:linear-gradient(135deg,#ffc75f,#f5a524)}
+  .t-rose{background:linear-gradient(135deg,#ff8fa3,#f0526d)}
+  .t-slate{background:linear-gradient(135deg,#7d8ba8,#55617a)}
+
+  .card h3{font-size:16px;font-weight:650;line-height:1.4}
+  .card p{font-size:13.5px;color:var(--muted);line-height:1.7;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .tag{
+    font-size:11.5px;padding:3px 9px;border-radius:999px;
+    background:#eef2fb;color:#4b5c86;font-weight:600;letter-spacing:.01em;
+  }
+  .go{font-size:13px;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:5px}
+  .go::after{content:"→";transition:transform .18s ease}
+  a.card:hover .go::after{transform:translateX(3px)}
+
+  .repo{
+    margin-top:52px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .repo h2{font-size:18px;margin-bottom:6px}
+  .repo p{font-size:14px;color:var(--muted);line-height:1.7}
+  .btn{
+    display:inline-block;padding:11px 20px;border-radius:11px;background:var(--ink);
+    color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;
+    transition:transform .18s ease, opacity .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px);opacity:.92}
+
+  footer{margin-top:44px;text-align:center;font-size:13px;color:var(--muted);line-height:1.9}
+  footer code{background:#e9edf7;padding:2px 7px;border-radius:6px;font-size:12px}
+
+  @media (max-width:560px){
+    body{padding:36px 16px 28px}
+    .stats{gap:20px}
+    .repo{padding:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Portfolio · Online Demo</div>
+    <h1>Python 学习工具与<br><span class="accent">数据分析可视化</span>作品集</h1>
+    <p class="lede">
+      下面每个页面都是可以直接打开的成品：左边这一类是给 Python 初学者做的练习工具，
+      右边这一类是爬虫采集后的数据分析与可视化大屏。全部为单文件网页，离线也能跑。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>交互式学习工具</span></div>
+      <div class="stat"><b>4</b><span>数据分析可视化</span></div>
+      <div class="stat"><b>100%</b><span>单文件 / 零依赖</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <h2>交互工具</h2>
+      <p>打开即用，进度存在本地浏览器里</p>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="web/python-word-practice.html">
+        <div class="tile t-blue">单词</div>
+        <h3>Python 单词拼写练习</h3>
+        <p>把编程里高频的英文单词做成拼写测验，边学代码边记单词，答错的词会反复出现直到记住。</p>
+        <div class="tags"><span class="tag">拼写测验</span><span class="tag">错词复习</span><span class="tag">本地进度</span></div>
+        <span class="go">开始练习</span>
+      </a>
+
+      <a class="card" href="web/python-code-puzzle.html">
+        <div class="tile t-violet">拼图</div>
+        <h3>Python 代码拼图</h3>
+        <p>把一行行 Python 代码打乱，拖动还原成正确顺序。练的是缩进、执行顺序和语法结构的直觉。</p>
+        <div class="tags"><span class="tag">拖拽排序</span><span class="tag">语法训练</span><span class="tag">闯关</span></div>
+        <span class="go">开始拼图</span>
+      </a>
+
+      <a class="card" href="web/python-code-interpreter.html">
+        <div class="tile t-teal">解释</div>
+        <h3>Python 代码解释器</h3>
+        <p>选中一段代码，逐行看它在做什么、变量怎么变。适合刚开始读别人代码、看不懂执行流程的时候。</p>
+        <div class="tags"><span class="tag">逐行解析</span><span class="tag">变量追踪</span><span class="tag">新手友好</span></div>
+        <span class="go">打开解释器</span>
+      </a>
+
+      <a class="card" href="web/crawler-pitfalls.html">
+        <div class="tile t-amber">避坑</div>
+        <h3>爬虫新手血泪史</h3>
+        <p>把写爬虫时踩过的坑整理成排查手册：请求被拒、数据拿不到、解析为空，按症状查原因。</p>
+        <div class="tags"><span class="tag">问题排查</span><span class="tag">反爬应对</span><span class="tag">速查手册</span></div>
+        <span class="go">翻手册</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>数据分析可视化</h2>
+      <p>爬虫采集 → 数据清洗 → 图表呈现 的完整产物</p>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="ai-tools/01一键批量运行/北京市房租分析/北京房租可视化分析.html">
+        <div class="tile t-rose">房租</div>
+        <h3>北京各行政区房租分析</h3>
+        <p>采集北京租赁挂牌数据后，按行政区对比平均租金、环比变化与租金梯度分布。</p>
+        <div class="tags"><span class="tag">Pyecharts</span><span class="tag">行政区对比</span><span class="tag">租金梯度</span></div>
+        <span class="go">查看图表</span>
+      </a>
+
+      <a class="card" href="11考研数据可视化/考研数据炫酷动态图表.html">
+        <div class="tile t-blue">考研</div>
+        <h3>考研院校分数线动态看板</h3>
+        <p>把各院校历年考研数据做成可交互的动态图表，按学校、年份、专业切换查看趋势。</p>
+        <div class="tags"><span class="tag">动态图表</span><span class="tag">趋势对比</span><span class="tag">院校数据</span></div>
+        <span class="go">查看看板</span>
+      </a>
+
+      <a class="card" href="12兼职岗位数据分析/复合型岗位可视化大屏.html">
+        <div class="tile t-violet">岗位</div>
+        <h3>兼职岗位对比分析大屏</h3>
+        <p>对采集到的兼职岗位数据做清洗与分词统计，呈现技能要求、薪资区间与岗位类型分布。</p>
+        <div class="tags"><span class="tag">ECharts</span><span class="tag">数据清洗</span><span class="tag">大屏</span></div>
+        <span class="go">查看大屏</span>
+      </a>
+
+      <a class="card" href="12兼职岗位数据分析/扩展内容/完整版大屏.html">
+        <div class="tile t-teal">溢价</div>
+        <h3>青年兼职技能溢价大屏</h3>
+        <p>完整版大屏：在岗位分布基础上，进一步分析「复合技能」对薪资的溢价效应与成长路径。</p>
+        <div class="tags"><span class="tag">技能溢价</span><span class="tag">完整版</span><span class="tag">可视化</span></div>
+        <span class="go">查看大屏</span>
+      </a>
+
+    </div>
+  </section>
+
+  <div class="repo">
+    <div>
+      <h2>项目源码</h2>
+      <p>爬虫作品集、课程练习与这两条 AI 工具流水线的代码都在同一个仓库里，README 有目录说明。</p>
+    </div>
+    <a class="btn" href="https://github.com/guohongming666/spider-portfolio">前往 GitHub 仓库</a>
+  </div>
+
+  <footer>
+    由 GitHub Pages 托管 · 页面均为单文件 HTML，不依赖任何外部 CDN<br>
+    <code>github.com/guohongming666/spider-portfolio</code>
+  </footer>
+
+</div>
+</body>
+</html>

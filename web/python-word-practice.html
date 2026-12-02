@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python单词拼写练习 Lite</title>
+  <meta name="description" content="离线可用的 Python 单词拼写练习工具，帮助初学者边学编程边记英文。">
+  <style>
+    :root {
+  color-scheme: light;
+  --bg: #eef2fb;
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-strong: #ffffff;
+  --line: rgba(34, 62, 116, 0.09);
+  --text: #1f3661;
+  --muted: #6d7ea3;
+  --primary: #2f7ae5;
+  --primary-dark: #235fb8;
+  --success: #2ab49d;
+  --danger: #f06b74;
+  --warning: #ffbe4d;
+  --shadow: 0 22px 50px rgba(55, 88, 148, 0.18);
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.9), rgba(238, 242, 251, 0.6)),
+    linear-gradient(180deg, #eef2fb 0%, #e8edf9 100%);
+  color: var(--text);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bg-orb {
+  position: fixed;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-orb-a {
+  top: -120px;
+  left: -90px;
+  background: rgba(73, 128, 255, 0.28);
+}
+
+.bg-orb-b {
+  right: -120px;
+  bottom: -100px;
+  background: rgba(52, 191, 169, 0.22);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 26px 18px;
+}
+
+.phone {
+  width: min(100%, 430px);
+  min-height: min(900px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 36px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  backdrop-filter: blur(18px);
+}
+
+.phone.is-study .bottom-nav {
+  display: none;
+}
+
+.view-stack {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  padding: 22px 20px 108px;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.view.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.view::-webkit-scrollbar {
+  width: 0;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 255, 0.95));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 26px rgba(71, 95, 144, 0.08);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-title,
+.hero-title,
+.section-title,
+.study-title,
+.prompt-meaning {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.home-header,
+.study-header,
+.panel-header {
+  display: flex;
+  align-items: center;
+}
+
+.home-header {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: conic-gradient(from 140deg, #ffd74a, #2f7ae5, #1f58ad, #ffd74a);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.28);
+}
+
+.brand-mark span {
+  transform: rotate(-8deg);
+}
+
+.version-chip,
+.mode-chip,
+.question-badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(47, 122, 229, 0.1);
+  color: var(--primary-dark);
+}
+
+.hero-card,
+.shortcut-card,
+.category-card,
+.action-card,
+.progress-card,
+.category-progress-card,
+.prompt-card,
+.answer-card,
+.feedback-card {
+  padding: 22px 20px;
+}
+
+.hero-card {
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(47, 122, 229, 0.12), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 255, 0.96));
+}
+
+.hero-tag {
+  display: inline-flex;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(42, 180, 157, 0.12);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero-title {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.hero-copy,
+.panel-copy,
+.prompt-tip,
+.feedback-note,
+.feedback-desc,
+.input-help,
+.resume-note {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.hero-copy {
+  margin-top: 10px;
+}
+
+.hero-actions,
+.answer-actions,
+.stack-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.hero-actions {
+  margin-top: 20px;
+}
+
+.btn {
+  min-height: 50px;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  font-weight: 700;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-1px);
+}
+
+.btn:focus-visible,
+.icon-button:focus-visible,
+.list-link:focus-visible,
+.nav-item:focus-visible,
+.category-entry:focus-visible {
+  outline: 2px solid rgba(47, 122, 229, 0.35);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.55;
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, #4b97ff 100%);
+  box-shadow: 0 10px 24px rgba(47, 122, 229, 0.28);
+}
+
+.btn-secondary {
+  color: var(--primary);
+  background: rgba(47, 122, 229, 0.08);
+  border: 1px solid rgba(47, 122, 229, 0.14);
+}
+
+.resume-note {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.summary-grid,
+.stats-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.summary-grid {
+  margin-bottom: 16px;
+}
+
+.summary-card,
+.stat-card {
+  padding: 16px;
+}
+
+.summary-card {
+  display: grid;
+  gap: 6px;
+}
+
+.summary-card strong,
+.stat-card strong {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.summary-card span:last-child,
+.stat-card span:last-child {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.summary-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.summary-icon-blue {
+  background: var(--primary);
+}
+
+.summary-icon-green {
+  background: var(--success);
+}
+
+.summary-icon-red {
+  background: var(--danger);
+}
+
+.summary-icon-gold {
+  background: var(--warning);
+}
+
+.shortcut-card {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.list-link {
+  min-height: 62px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.link-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.count-badge,
+.nav-badge {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(240, 107, 116, 0.12);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.count-badge.is-muted {
+  background: rgba(47, 122, 229, 0.1);
+  color: var(--primary);
+}
+
+.link-arrow {
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.category-list,
+.category-progress-list,
+.stack-list {
+  display: grid;
+  gap: 12px;
+}
+
+.category-entry {
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  background: rgba(244, 247, 255, 0.92);
+  border: 1px solid rgba(47, 122, 229, 0.08);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.category-entry:hover,
+.category-entry:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 20px rgba(71, 95, 144, 0.08);
+  background: rgba(248, 250, 255, 1);
+}
+
+.category-entry-head,
+.feedback-answer-row,
+.action-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.category-entry-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.category-entry-meta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mini-progress,
+.progress-bar,
+.category-progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(47, 122, 229, 0.1);
+}
+
+.mini-progress,
+.category-progress-track {
+  height: 8px;
+  margin-top: 12px;
+}
+
+.mini-progress-fill,
+.progress-bar-fill,
+.category-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+  transition: width 220ms ease;
+}
+
+.study-header {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.study-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.study-title {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(47, 122, 229, 0.08);
+  color: var(--primary);
+  font-size: 28px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.question-badge {
+  white-space: nowrap;
+}
+
+.progress-bar {
+  height: 6px;
+  margin-bottom: 18px;
+}
+
+.prompt-card {
+  margin-bottom: 14px;
+}
+
+.prompt-label,
+.input-label {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.prompt-meaning {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.prompt-tip {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.answer-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px solid rgba(47, 122, 229, 0.16);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.answer-input::placeholder {
+  color: #9caccf;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.answer-input:focus {
+  outline: none;
+  border-color: rgba(47, 122, 229, 0.4);
+  box-shadow: 0 0 0 4px rgba(47, 122, 229, 0.12);
+}
+
+.answer-input.is-error {
+  border-color: rgba(240, 107, 116, 0.55);
+  box-shadow: 0 0 0 4px rgba(240, 107, 116, 0.12);
+}
+
+.input-help {
+  min-height: 24px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.input-help.is-error {
+  color: var(--danger);
+}
+
+.answer-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 6px;
+}
+
+.feedback-card {
+  margin-top: 14px;
+}
+
+.feedback-card.is-hidden,
+.nav-badge.is-hidden {
+  display: none;
+}
+
+.feedback-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.feedback-dot {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--primary);
+}
+
+.feedback-card.is-success .feedback-dot {
+  background: var(--success);
+}
+
+.feedback-card.is-error .feedback-dot {
+  background: var(--danger);
+}
+
+.feedback-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.feedback-note {
+  margin-top: 4px;
+}
+
+.feedback-answer-row {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.feedback-answer-row strong {
+  font-size: 18px;
+}
+
+.feedback-desc {
+  margin-top: 10px;
+}
+
+.code-block {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(47, 122, 229, 0.06);
+  color: var(--primary-dark);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 15px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.panel-header {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.panel-copy {
+  margin-top: 10px;
+}
+
+.action-card {
+  margin-bottom: 16px;
+}
+
+.action-summary {
+  margin-bottom: 16px;
+}
+
+.action-summary strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.action-summary span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stack-actions {
+  grid-template-columns: 1fr;
+}
+
+.wrong-item {
+  padding: 18px 16px;
+}
+
+.wrong-item-head,
+.category-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wrong-item-title,
+.category-progress-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.wrong-item-meta,
+.category-progress-meta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.wrong-item-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.wrong-tag {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(240, 107, 116, 0.12);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wrong-tag.is-mastered {
+  background: rgba(42, 180, 157, 0.12);
+  color: var(--success);
+}
+
+.empty-state {
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.stack-list > .empty-state {
+  grid-column: 1 / -1;
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 10px 0 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stat-card {
+  display: grid;
+  gap: 6px;
+}
+
+.stat-card-blue {
+  background: linear-gradient(135deg, rgba(47, 122, 229, 0.94), rgba(90, 154, 255, 0.94));
+  color: #fff;
+}
+
+.stat-card-green {
+  background: linear-gradient(135deg, rgba(42, 180, 157, 0.92), rgba(84, 212, 191, 0.9));
+  color: #fff;
+}
+
+.stat-card-red {
+  background: linear-gradient(135deg, rgba(240, 107, 116, 0.92), rgba(255, 137, 148, 0.9));
+  color: #fff;
+}
+
+.stat-card-gold {
+  background: linear-gradient(135deg, rgba(255, 190, 77, 0.92), rgba(255, 213, 109, 0.9));
+  color: #fff;
+}
+
+.stat-card span:last-child {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.progress-card {
+  margin-top: 16px;
+}
+
+.progress-ring-wrap {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+}
+
+.progress-ring {
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) 0deg, var(--primary) 0deg, rgba(47, 122, 229, 0.12) 0deg 360deg);
+}
+
+.progress-ring-inner {
+  width: 126px;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(47, 122, 229, 0.08);
+}
+
+.progress-ring-inner strong {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.progress-ring-inner span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.progress-meta {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+.progress-meta-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(244, 247, 255, 0.92);
+  border: 1px solid rgba(47, 122, 229, 0.08);
+}
+
+.progress-meta-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.progress-meta-item strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.category-progress-card {
+  margin-top: 16px;
+}
+
+.category-progress-item {
+  padding: 14px 0;
+}
+
+.category-progress-item + .category-progress-item {
+  border-top: 1px solid rgba(34, 62, 116, 0.08);
+}
+
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(34, 62, 116, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.nav-brand {
+  display: none;
+}
+
+.nav-brand-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nav-brand-copy {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.nav-brand-mark {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.nav-item {
+  min-height: 58px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  position: relative;
+}
+
+.nav-item.is-active {
+  color: var(--primary);
+  background: rgba(47, 122, 229, 0.08);
+}
+
+.nav-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 6px;
+  right: 18px;
+}
+
+@media (min-width: 900px) {
+  .app-shell {
+    padding: 34px;
+  }
+
+  .phone {
+    width: min(100%, 460px);
+  }
+}
+
+@media (min-width: 1024px) {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: auto;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::before {
+    top: -120px;
+    left: -80px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79, 139, 255, 0.2), rgba(79, 139, 255, 0) 68%);
+    filter: blur(6px);
+  }
+
+  body::after {
+    right: 4%;
+    bottom: -180px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(42, 180, 157, 0.16), rgba(42, 180, 157, 0) 70%);
+    filter: blur(10px);
+  }
+
+  .app-shell {
+    padding: 28px;
+  }
+
+  .phone {
+    width: min(1400px, calc(100vw - 56px));
+    min-height: calc(100vh - 56px);
+    border-radius: 32px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    background:
+      linear-gradient(180deg, rgba(252, 253, 255, 0.98), rgba(243, 247, 255, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      0 36px 90px rgba(42, 66, 118, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .phone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 42%),
+      radial-gradient(circle at 82% 18%, rgba(47, 122, 229, 0.08), rgba(47, 122, 229, 0) 26%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .phone.is-study .bottom-nav {
+    display: grid;
+  }
+
+  .view-stack {
+    grid-column: 2;
+    min-height: 0;
+    background:
+      radial-gradient(circle at top right, rgba(47, 122, 229, 0.09), transparent 30%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(248, 250, 255, 0.82));
+    position: relative;
+    z-index: 1;
+  }
+
+  .view-stack::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(47, 122, 229, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(47, 122, 229, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 78%);
+    pointer-events: none;
+  }
+
+  .view {
+    padding: 34px 36px 40px;
+  }
+
+  .home-header,
+  .study-header,
+  .panel-header {
+    margin-bottom: 6px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(34, 62, 116, 0.08);
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .panel-copy,
+  .hero-copy {
+    max-width: 66ch;
+  }
+
+  .bottom-nav {
+    grid-column: 1;
+    grid-row: 1;
+    align-content: start;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 28px 20px;
+    border-top: none;
+    border-right: 1px solid rgba(34, 62, 116, 0.08);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 249, 255, 0.92));
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.55);
+    position: relative;
+    z-index: 1;
+  }
+
+  .bottom-nav::before {
+    content: "";
+    position: absolute;
+    inset: 18px 16px auto;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(47, 122, 229, 0), rgba(47, 122, 229, 0.12), rgba(47, 122, 229, 0));
+    pointer-events: none;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 24px;
+    border: 1px solid rgba(47, 122, 229, 0.08);
+    background:
+      radial-gradient(circle at top right, rgba(47, 122, 229, 0.14), transparent 34%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 255, 0.92));
+    box-shadow: 0 16px 34px rgba(56, 86, 138, 0.08);
+  }
+
+  .nav-item {
+    min-height: 62px;
+    grid-template-columns: 20px 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    font-size: 15px;
+    transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease, color 180ms ease;
+  }
+
+  .nav-item:hover {
+    transform: translateX(2px);
+    background: rgba(47, 122, 229, 0.06);
+    color: var(--primary-dark);
+  }
+
+  .nav-item.is-active {
+    background: linear-gradient(135deg, rgba(47, 122, 229, 0.14), rgba(47, 122, 229, 0.05));
+    box-shadow:
+      inset 0 0 0 1px rgba(47, 122, 229, 0.1),
+      0 10px 20px rgba(47, 122, 229, 0.08);
+  }
+
+  .nav-icon {
+    font-size: 19px;
+  }
+
+  .nav-badge {
+    top: 8px;
+    right: 12px;
+  }
+
+  #view-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(320px, 0.78fr);
+    gap: 22px 24px;
+    align-content: start;
+  }
+
+  #view-home .home-header,
+  #view-home .category-card {
+    grid-column: 1 / -1;
+  }
+
+  #view-home .hero-card {
+    grid-column: 1;
+    margin-bottom: 0;
+    min-height: 100%;
+    padding: 34px 34px 32px;
+    border-radius: 30px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 20%),
+      linear-gradient(135deg, rgba(43, 116, 225, 0.98), rgba(85, 158, 255, 0.92));
+    color: #fff;
+    box-shadow: 0 24px 48px rgba(47, 122, 229, 0.26);
+  }
+
+  #view-home .hero-card::before {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -48px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+  }
+
+  #view-home .hero-card::after {
+    content: "";
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    width: 122px;
+    height: 122px;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+    transform: rotate(14deg);
+  }
+
+  #view-home .hero-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  #view-home .hero-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  #view-home .hero-title {
+    max-width: 12ch;
+    font-size: 36px;
+    line-height: 1.14;
+  }
+
+  #view-home .hero-copy,
+  #view-home .resume-note {
+    color: rgba(255, 255, 255, 0.84);
+  }
+
+  #view-home .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    max-width: 440px;
+  }
+
+  #view-home .btn-secondary {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  #view-home .summary-grid,
+  #view-home .shortcut-card {
+    grid-column: 2;
+    margin-bottom: 0;
+  }
+
+  #view-home .summary-grid {
+    align-self: start;
+    gap: 14px;
+  }
+
+  #view-home .summary-card {
+    min-height: 148px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: 0 18px 34px rgba(52, 80, 129, 0.08);
+  }
+
+  #view-home .summary-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, rgba(47, 122, 229, 0.9), rgba(42, 180, 157, 0.7));
+  }
+
+  #view-home .summary-card:nth-child(1) {
+    background: linear-gradient(180deg, rgba(235, 244, 255, 0.98), rgba(249, 252, 255, 0.96));
+  }
+
+  #view-home .summary-card:nth-child(2) {
+    background: linear-gradient(180deg, rgba(236, 250, 247, 0.98), rgba(250, 255, 253, 0.96));
+  }
+
+  #view-home .summary-card:nth-child(3) {
+    background: linear-gradient(180deg, rgba(255, 238, 241, 0.98), rgba(255, 249, 250, 0.96));
+  }
+
+  #view-home .summary-card:nth-child(4) {
+    background: linear-gradient(180deg, rgba(255, 248, 233, 0.98), rgba(255, 252, 245, 0.96));
+  }
+
+  #view-home .shortcut-card {
+    padding: 14px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 255, 0.93));
+  }
+
+  #view-home .shortcut-card .list-link {
+    min-height: 72px;
+    padding: 0 16px;
+    border-radius: 18px;
+    background: rgba(246, 249, 255, 0.88);
+    border: 1px solid rgba(47, 122, 229, 0.08);
+  }
+
+  #view-home .shortcut-card .list-link:hover {
+    background: rgba(250, 252, 255, 1);
+    box-shadow: 0 12px 22px rgba(57, 88, 138, 0.08);
+  }
+
+  #view-home .category-card {
+    padding: 24px;
+    border-radius: 28px;
+  }
+
+  #view-home .category-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #view-home .category-entry {
+    min-height: 152px;
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: 0 16px 28px rgba(56, 86, 138, 0.06);
+  }
+
+  #view-home .category-entry:hover,
+  #view-home .category-entry:focus-visible {
+    box-shadow: 0 20px 34px rgba(56, 86, 138, 0.1);
+  }
+
+  #view-study {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+    gap: 20px 24px;
+    align-content: start;
+  }
+
+  #view-study .study-header,
+  #view-study .progress-bar {
+    grid-column: 1 / -1;
+  }
+
+  #view-study .prompt-card,
+  #view-study .answer-card {
+    grid-column: 1;
+    border-radius: 26px;
+    box-shadow: 0 18px 34px rgba(56, 86, 138, 0.08);
+  }
+
+  #view-study .prompt-card {
+    padding: 28px 28px 26px;
+  }
+
+  #view-study .prompt-meaning {
+    font-size: 32px;
+  }
+
+  #view-study .prompt-tip {
+    font-size: 18px;
+  }
+
+  #view-study .answer-card {
+    padding: 26px 28px 28px;
+  }
+
+  #view-study .feedback-card {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    margin-top: 0;
+    align-self: start;
+    position: sticky;
+    top: 34px;
+    min-height: 280px;
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at top right, rgba(47, 122, 229, 0.08), transparent 34%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(246, 249, 255, 0.94));
+    box-shadow: 0 22px 38px rgba(56, 86, 138, 0.1);
+  }
+
+  #view-wrongbook {
+    display: grid;
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+    gap: 24px;
+    align-content: start;
+  }
+
+  #view-wrongbook .panel-header,
+  #view-wrongbook .action-card {
+    grid-column: 1;
+  }
+
+  #view-wrongbook .action-card {
+    align-self: start;
+    position: sticky;
+    top: 34px;
+    border-radius: 28px;
+    box-shadow: 0 22px 38px rgba(56, 86, 138, 0.1);
+  }
+
+  #view-wrongbook .stack-list {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-content: start;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  #view-wrongbook .wrong-item {
+    border-radius: 24px;
+    box-shadow: 0 18px 34px rgba(56, 86, 138, 0.08);
+  }
+
+  #view-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    gap: 24px;
+    align-content: start;
+  }
+
+  #view-stats .panel-header {
+    grid-column: 1 / -1;
+  }
+
+  #view-stats .stats-grid,
+  #view-stats .category-progress-card {
+    grid-column: 1;
+  }
+
+  #view-stats .stats-grid {
+    gap: 16px;
+  }
+
+  #view-stats .stat-card {
+    min-height: 152px;
+    padding: 20px 20px 18px;
+    border-radius: 24px;
+    box-shadow: 0 18px 34px rgba(56, 86, 138, 0.1);
+  }
+
+  #view-stats .category-progress-card {
+    border-radius: 28px;
+    box-shadow: 0 18px 34px rgba(56, 86, 138, 0.08);
+  }
+
+  #view-stats .progress-card {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin-top: 0;
+    align-self: start;
+    position: sticky;
+    top: 34px;
+    border-radius: 30px;
+    padding: 28px;
+    background:
+      radial-gradient(circle at top right, rgba(47, 122, 229, 0.12), transparent 34%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 249, 255, 0.96));
+    box-shadow: 0 24px 42px rgba(56, 86, 138, 0.12);
+  }
+
+  .progress-meta-item,
+  .category-progress-item,
+  .wrong-item,
+  .action-card,
+  .category-card {
+    border-color: rgba(47, 122, 229, 0.08);
+  }
+
+  .progress-meta-item {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .phone {
+    width: 100%;
+    min-height: calc(100vh - 24px);
+    border-radius: 28px;
+  }
+
+  .view {
+    padding: 18px 16px 104px;
+  }
+
+  .hero-card,
+  .shortcut-card,
+  .category-card,
+  .prompt-card,
+  .answer-card,
+  .feedback-card,
+  .action-card,
+  .progress-card,
+  .category-progress-card {
+    padding: 20px 18px;
+  }
+
+  .summary-card strong,
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .answer-input {
+    min-height: 54px;
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .summary-grid,
+  .stats-grid,
+  .answer-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .home-header {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .study-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .question-badge {
+    margin-left: 52px;
+  }
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card,
+.category-entry,
+.wrong-item {
+  animation: floatIn 260ms ease both;
+}
+
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-a" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-b" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <section class="phone" id="app-shell">
+      <div class="view-stack">
+        <section class="view is-active" id="view-home" data-view="home">
+          <header class="home-header">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true"><span>Py</span></div>
+              <div>
+                <p class="eyebrow">Python 单词闯关</p>
+                <h1 class="page-title">Python单词拼写练习</h1>
+              </div>
+            </div>
+            <div class="version-chip">Lite</div>
+          </header>
+
+          <section class="card hero-card">
+            <p class="hero-tag">离线即开即学</p>
+            <h2 class="hero-title">边学 Python，边把高频英文单词记住。</h2>
+            <p class="hero-copy">专为初学者设计，看中文、拼英文、立即反馈，关闭网页后下次还能接着练。</p>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="start-btn">开始学习</button>
+              <button class="btn btn-secondary" id="continue-btn">继续学习</button>
+            </div>
+
+            <p class="resume-note" id="resume-note"></p>
+          </section>
+
+          <section class="summary-grid" aria-label="学习概览">
+            <article class="card summary-card">
+              <span class="summary-icon summary-icon-blue" aria-hidden="true"></span>
+              <strong id="summary-learned">0</strong>
+              <span>已学单词</span>
+            </article>
+            <article class="card summary-card">
+              <span class="summary-icon summary-icon-green" aria-hidden="true"></span>
+              <strong id="summary-mastered">0</strong>
+              <span>已掌握</span>
+            </article>
+            <article class="card summary-card">
+              <span class="summary-icon summary-icon-red" aria-hidden="true"></span>
+              <strong id="summary-wrong">0</strong>
+              <span>错题本</span>
+            </article>
+            <article class="card summary-card">
+              <span class="summary-icon summary-icon-gold" aria-hidden="true"></span>
+              <strong id="summary-category">基础入门</strong>
+              <span>当前分类</span>
+            </article>
+          </section>
+
+          <section class="card shortcut-card">
+            <button class="list-link" id="open-wrong-btn">
+              <span>错题复习</span>
+              <span class="link-meta">
+                <span class="count-badge" id="wrong-count-badge">0</span>
+                <span class="link-arrow" aria-hidden="true">›</span>
+              </span>
+            </button>
+            <button class="list-link" id="open-stats-btn">
+              <span>学习统计</span>
+              <span class="link-meta">
+                <span class="count-badge is-muted" id="accuracy-badge">0%</span>
+                <span class="link-arrow" aria-hidden="true">›</span>
+              </span>
+            </button>
+          </section>
+
+          <section class="card category-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">分类闯关</p>
+                <h2 class="section-title">从基础入门到常见报错词</h2>
+              </div>
+            </div>
+            <div id="category-list" class="category-list"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-study" data-view="study">
+          <header class="study-header">
+            <button class="icon-button" id="study-back-btn" aria-label="返回首页">‹</button>
+            <div class="study-title-wrap">
+              <span class="mode-chip" id="study-mode-chip">分类闯关</span>
+              <h2 class="study-title" id="study-category-title">基础入门</h2>
+            </div>
+            <div class="question-badge" id="study-question-text">第 1 / 10 题</div>
+          </header>
+
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress-bar-fill" id="study-progress-fill"></div>
+          </div>
+
+          <section class="card prompt-card">
+            <p class="prompt-label">中文提示</p>
+            <h3 class="prompt-meaning" id="study-meaning">打印；输出</h3>
+            <p class="prompt-tip" id="study-tip">把内容显示到屏幕上。</p>
+          </section>
+
+          <section class="card answer-card">
+            <label class="input-label" for="answer-input">拼出英文单词</label>
+            <input
+              id="answer-input"
+              class="answer-input"
+              type="text"
+              placeholder="请输入英文单词"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            >
+            <p class="input-help" id="input-help">输入会自动忽略大小写和前后空格。</p>
+
+            <div class="answer-actions">
+              <button class="btn btn-secondary" id="skip-btn">跳过</button>
+              <button class="btn btn-primary" id="submit-btn">提交</button>
+            </div>
+          </section>
+
+          <section class="card feedback-card is-hidden" id="feedback-card" aria-live="polite">
+            <div class="feedback-head">
+              <span class="feedback-dot" id="feedback-dot" aria-hidden="true"></span>
+              <div>
+                <h3 class="feedback-title" id="feedback-title">回答正确！</h3>
+                <p class="feedback-note" id="feedback-note"></p>
+              </div>
+            </div>
+
+            <div class="feedback-answer-row">
+              <span>正确答案</span>
+              <strong id="feedback-word">print</strong>
+            </div>
+
+            <p class="feedback-desc" id="feedback-desc"></p>
+
+            <div class="code-block">
+              <code id="feedback-example"></code>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-wrongbook" data-view="wrongbook">
+          <header class="panel-header">
+            <p class="eyebrow">Wrong Book</p>
+            <h2 class="page-title">错题本</h2>
+            <p class="panel-copy">拼错过的单词都会留在这里，方便随时回头补练。</p>
+          </header>
+
+          <section class="card action-card">
+            <div class="action-summary">
+              <div>
+                <strong id="wrong-total">0</strong>
+                <span>当前错题</span>
+              </div>
+              <div>
+                <strong id="wrong-mastered">0</strong>
+                <span>已掌握待清理</span>
+              </div>
+            </div>
+
+            <div class="stack-actions">
+              <button class="btn btn-primary" id="review-all-wrong-btn">开始错题复习</button>
+              <button class="btn btn-secondary" id="clear-mastered-btn">清理已掌握</button>
+            </div>
+          </section>
+
+          <div id="wrong-list" class="stack-list"></div>
+        </section>
+
+        <section class="view" id="view-stats" data-view="stats">
+          <header class="panel-header">
+            <p class="eyebrow">Learning Stats</p>
+            <h2 class="page-title">学习统计</h2>
+            <p class="panel-copy">把你的进度、正确率和分类完成度都整理成一眼能看懂的面板。</p>
+          </header>
+
+          <section class="stats-grid">
+            <article class="card stat-card stat-card-blue">
+              <strong id="stats-total-words">50</strong>
+              <span>总词数</span>
+            </article>
+            <article class="card stat-card stat-card-green">
+              <strong id="stats-learned-words">0</strong>
+              <span>已学词数</span>
+            </article>
+            <article class="card stat-card stat-card-red">
+              <strong id="stats-wrong-words">0</strong>
+              <span>错题数</span>
+            </article>
+            <article class="card stat-card stat-card-gold">
+              <strong id="stats-streak">0天</strong>
+              <span>连续练习</span>
+            </article>
+          </section>
+
+          <section class="card progress-card">
+            <div class="progress-ring-wrap">
+              <div class="progress-ring" id="completion-ring">
+                <div class="progress-ring-inner">
+                  <strong id="completion-rate">0%</strong>
+                  <span>完成度</span>
+                </div>
+              </div>
+
+              <div class="progress-meta">
+                <div class="progress-meta-item">
+                  <span>已掌握</span>
+                  <strong id="stats-mastered-words">0 / 50</strong>
+                </div>
+                <div class="progress-meta-item">
+                  <span>总正确率</span>
+                  <strong id="stats-accuracy">0%</strong>
+                </div>
+                <div class="progress-meta-item">
+                  <span>当前分类</span>
+                  <strong id="stats-current-category">基础入门</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card category-progress-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Category Progress</p>
+                <h2 class="section-title">分类完成度</h2>
+              </div>
+            </div>
+            <div id="stats-category-list" class="category-progress-list"></div>
+          </section>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" id="bottom-nav" aria-label="主导航">
+        <div class="nav-brand" aria-hidden="true">
+          <div class="brand-mark nav-brand-mark"><span>Py</span></div>
+          <div>
+            <p class="eyebrow">Desktop Workspace</p>
+            <strong class="nav-brand-title">PyWord Lite</strong>
+            <p class="nav-brand-copy">Python 单词拼写练习</p>
+          </div>
+        </div>
+        <button class="nav-item is-active" data-target="home">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span>首页</span>
+        </button>
+        <button class="nav-item" data-target="wrongbook">
+          <span class="nav-icon" aria-hidden="true">✦</span>
+          <span>错题本</span>
+          <span class="nav-badge is-hidden" id="nav-wrong-badge">0</span>
+        </button>
+        <button class="nav-item" data-target="stats">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>统计</span>
+        </button>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    const WORDS = [
+  { id: 1, word: "print", meaning: "打印输出", tip: "在控制台输出内容，最基础显示语句。", category: "基础", example: "print('Hello Python')" },
+  { id: 2, word: "input", meaning: "用户输入", tip: "从控制台获取用户输入的文本。", category: "基础", example: "name = input('请输入名字：')" },
+  { id: 3, word: "len", meaning: "获取长度", tip: "获取字符串、列表等数据的长度。", category: "基础", example: "print(len('python'))" },
+  { id: 4, word: "type", meaning: "查看类型", tip: "查看数据所属的类型。", category: "基础", example: "print(type(123))" },
+
+  { id: 5, word: "int", meaning: "整数", tip: "表示整数类型，可用于类型转换。", category: "数据类型", example: "age = int('18')" },
+  { id: 6, word: "float", meaning: "浮点数", tip: "表示小数类型。", category: "数据类型", example: "height = 1.75" },
+  { id: 7, word: "str", meaning: "字符串", tip: "表示文本、字符内容。", category: "数据类型", example: "msg = '你好'" },
+  { id: 8, word: "bool", meaning: "布尔类型", tip: "只有真和假两种值。", category: "数据类型", example: "is_ok = bool(1)" },
+  { id: 9, word: "list", meaning: "列表", tip: "有序、可修改的容器。", category: "数据类型", example: "nums = [1,2,3]" },
+  { id: 10, word: "tuple", meaning: "元组", tip: "有序、不可修改的容器。", category: "数据类型", example: "t = (1,2,3)" },
+  { id: 11, word: "dict", meaning: "字典", tip: "键值对存储数据。", category: "数据类型", example: "user = {'name':'小明'}" },
+  { id: 12, word: "set", meaning: "集合", tip: "无序、不重复的数据集合。", category: "数据类型", example: "s = {1,2,3}" },
+  { id: 13, word: "None", meaning: "空值", tip: "表示不存在、无数据。", category: "数据类型", example: "result = None" },
+
+  { id: 14, word: "if", meaning: "如果", tip: "条件成立时执行代码。", category: "流程控制", example: "if score > 60:" },
+  { id: 15, word: "else", meaning: "否则", tip: "前面条件不成立时执行。", category: "流程控制", example: "else: print('不及格')" },
+  { id: 16, word: "elif", meaning: "否则如果", tip: "多条件分支判断。", category: "流程控制", example: "elif score == 100:" },
+  { id: 17, word: "for", meaning: "一般用于指定次数循环", tip: "遍历序列、循环执行代码。", category: "流程控制", example: "for i in range(5):" },
+  { id: 18, word: "while", meaning: "可用于不定次数循环", tip: "条件满足就一直循环。", category: "流程控制", example: "while i < 10:" },
+  { id: 19, word: "break", meaning: "跳出循环", tip: "立即结束整个循环。", category: "流程控制", example: "break" },
+  { id: 20, word: "continue", meaning: "跳过本次", tip: "跳过当前循环，进入下一次。", category: "流程控制", example: "continue" },
+  { id: 21, word: "pass", meaning: "空语句", tip: "占位用，不执行任何操作。", category: "流程控制", example: "pass" },
+
+  { id: 22, word: "True", meaning: "真", tip: "表示条件成立、正确。", category: "逻辑", example: "a = True" },
+  { id: 23, word: "False", meaning: "假", tip: "表示条件不成立、错误。", category: "逻辑", example: "b = False" },
+  { id: 24, word: "and", meaning: "并且", tip: "两边都为真，结果才为真。", category: "逻辑", example: "if a > 0 and b > 0:" },
+  { id: 25, word: "or", meaning: "或者", tip: "一个为真，结果就为真。", category: "逻辑", example: "if a < 0 or b < 0:" },
+  { id: 26, word: "not", meaning: "非/取反", tip: "真变假，假变真。", category: "逻辑", example: "if not is_ok:" },
+  { id: 27, word: "in", meaning: "存在于", tip: "判断元素是否在容器中。", category: "逻辑", example: "if 5 in nums:" },
+
+  { id: 28, word: "def", meaning: "定义函数", tip: "创建自定义函数。", category: "函数", example: "def add(x,y):" },
+  { id: 29, word: "return", meaning: "返回值", tip: "函数返回结果并退出。", category: "函数", example: "return x + y" },
+  { id: 30, word: "lambda", meaning: "匿名函数", tip: "快速定义简单函数。", category: "函数", example: "f = lambda x: x*2" },
+  { id: 31, word: "global", meaning: "全局变量", tip: "在函数内使用外部变量。", category: "函数", example: "global num" },
+
+  { id: 32, word: "try", meaning: "尝试执行", tip: "包裹可能出错的代码。", category: "异常捕获", example: "try:" },
+  { id: 33, word: "except", meaning: "捕获异常", tip: "捕捉并处理错误。", category: "异常捕获", example: "except Exception as e:" },
+  { id: 34, word: "finally", meaning: "最终执行", tip: "无论是否出错都执行。", category: "异常捕获", example: "finally: print('结束')" },
+];
+
+  </script>
+  <script>
+    const STORAGE_KEY = "pyword-lite-v1";
+const MASTERED_THRESHOLD = 2;
+const CATEGORY_ORDER = [...new Set(WORDS.map((item) => item.category))];
+const CATEGORY_MAP = CATEGORY_ORDER.reduce((map, category) => {
+  map[category] = WORDS.filter((item) => item.category === category);
+  return map;
+}, {});
+const WORD_BY_ID = WORDS.reduce((map, item) => {
+  map[item.id] = item;
+  return map;
+}, {});
+
+const uiState = {
+  view: "home",
+  mode: "study",
+  queue: [],
+  queueIndex: 0,
+  feedback: null
+};
+
+let appState = loadState();
+ensureProgressValid();
+
+const refs = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+  cacheDom();
+  bindEvents();
+  renderApp();
+});
+
+function cacheDom() {
+  refs.appShell = document.getElementById("app-shell");
+  refs.views = Array.from(document.querySelectorAll(".view"));
+  refs.navItems = Array.from(document.querySelectorAll(".nav-item"));
+  refs.startBtn = document.getElementById("start-btn");
+  refs.continueBtn = document.getElementById("continue-btn");
+  refs.resumeNote = document.getElementById("resume-note");
+  refs.summaryLearned = document.getElementById("summary-learned");
+  refs.summaryMastered = document.getElementById("summary-mastered");
+  refs.summaryWrong = document.getElementById("summary-wrong");
+  refs.summaryCategory = document.getElementById("summary-category");
+  refs.openWrongBtn = document.getElementById("open-wrong-btn");
+  refs.openStatsBtn = document.getElementById("open-stats-btn");
+  refs.wrongCountBadge = document.getElementById("wrong-count-badge");
+  refs.accuracyBadge = document.getElementById("accuracy-badge");
+  refs.categoryList = document.getElementById("category-list");
+
+  refs.studyBackBtn = document.getElementById("study-back-btn");
+  refs.studyModeChip = document.getElementById("study-mode-chip");
+  refs.studyCategoryTitle = document.getElementById("study-category-title");
+  refs.studyQuestionText = document.getElementById("study-question-text");
+  refs.studyProgressFill = document.getElementById("study-progress-fill");
+  refs.studyMeaning = document.getElementById("study-meaning");
+  refs.studyTip = document.getElementById("study-tip");
+  refs.answerInput = document.getElementById("answer-input");
+  refs.inputHelp = document.getElementById("input-help");
+  refs.skipBtn = document.getElementById("skip-btn");
+  refs.submitBtn = document.getElementById("submit-btn");
+  refs.feedbackCard = document.getElementById("feedback-card");
+  refs.feedbackTitle = document.getElementById("feedback-title");
+  refs.feedbackNote = document.getElementById("feedback-note");
+  refs.feedbackWord = document.getElementById("feedback-word");
+  refs.feedbackDesc = document.getElementById("feedback-desc");
+  refs.feedbackExample = document.getElementById("feedback-example");
+
+  refs.wrongTotal = document.getElementById("wrong-total");
+  refs.wrongMastered = document.getElementById("wrong-mastered");
+  refs.reviewAllWrongBtn = document.getElementById("review-all-wrong-btn");
+  refs.clearMasteredBtn = document.getElementById("clear-mastered-btn");
+  refs.wrongList = document.getElementById("wrong-list");
+
+  refs.statsTotalWords = document.getElementById("stats-total-words");
+  refs.statsLearnedWords = document.getElementById("stats-learned-words");
+  refs.statsWrongWords = document.getElementById("stats-wrong-words");
+  refs.statsStreak = document.getElementById("stats-streak");
+  refs.completionRing = document.getElementById("completion-ring");
+  refs.completionRate = document.getElementById("completion-rate");
+  refs.statsMasteredWords = document.getElementById("stats-mastered-words");
+  refs.statsAccuracy = document.getElementById("stats-accuracy");
+  refs.statsCurrentCategory = document.getElementById("stats-current-category");
+  refs.statsCategoryList = document.getElementById("stats-category-list");
+  refs.navWrongBadge = document.getElementById("nav-wrong-badge");
+}
+
+function bindEvents() {
+  refs.startBtn.addEventListener("click", () => {
+    startStudy({ category: CATEGORY_ORDER[0], index: 0 });
+  });
+
+  refs.continueBtn.addEventListener("click", () => {
+    startStudy({
+      category: appState.currentCategory,
+      index: appState.currentIndex
+    });
+  });
+
+  refs.openWrongBtn.addEventListener("click", () => showView("wrongbook"));
+  refs.openStatsBtn.addEventListener("click", () => showView("stats"));
+  refs.studyBackBtn.addEventListener("click", () => {
+    resetTransientStudy();
+    showView("home");
+  });
+
+  refs.submitBtn.addEventListener("click", handleSubmitAction);
+  refs.skipBtn.addEventListener("click", skipCurrentWord);
+  refs.answerInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleSubmitAction();
+    }
+  });
+  refs.answerInput.addEventListener("input", clearInputError);
+
+  refs.reviewAllWrongBtn.addEventListener("click", () => {
+    const queue = getWrongQueue();
+    if (!queue.length) {
+      showView("wrongbook");
+      return;
+    }
+    startWrongReview(queue);
+  });
+
+  refs.clearMasteredBtn.addEventListener("click", clearMasteredWrongWords);
+
+  refs.categoryList.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-category]");
+    if (!target) {
+      return;
+    }
+
+    const category = target.dataset.category;
+    startStudy({ category, index: 0 });
+  });
+
+  refs.wrongList.addEventListener("click", (event) => {
+    const practiceTarget = event.target.closest("[data-practice-id]");
+    if (practiceTarget) {
+      startWrongReview([Number(practiceTarget.dataset.practiceId)]);
+      return;
+    }
+
+    const gotoTarget = event.target.closest("[data-goto-home]");
+    if (gotoTarget) {
+      showView("home");
+    }
+  });
+
+  refs.navItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      const target = item.dataset.target;
+      resetTransientStudy();
+      showView(target);
+    });
+  });
+}
+
+function handleSubmitAction() {
+  if (uiState.feedback) {
+    finalizeFeedback();
+    return;
+  }
+
+  submitAnswer();
+}
+
+function submitAnswer() {
+  const activeWord = getCurrentWord();
+  if (!activeWord) {
+    return;
+  }
+
+  const rawAnswer = refs.answerInput.value.trim();
+  if (!rawAnswer) {
+    setInputError("先试着拼一下，再提交答案。");
+    refs.answerInput.focus();
+    return;
+  }
+
+  const meta = getCurrentStudyMeta(activeWord);
+  const normalizedAnswer = normalizeText(rawAnswer);
+  const isCorrect = normalizedAnswer === normalizeText(activeWord.word);
+
+  updateDailyStreak();
+  markWordLearned(activeWord.id);
+  updateRecord(activeWord.id, isCorrect);
+
+  const correctCount = getCorrectCount(activeWord.id);
+  const wrongCount = getWrongCount(activeWord.id);
+  const masteredNow = isCorrect && correctCount === MASTERED_THRESHOLD;
+
+  if (uiState.mode === "study") {
+    const nextProgress = getNextProgress(appState.currentCategory, appState.currentIndex);
+    appState.currentCategory = nextProgress.category;
+    appState.currentIndex = nextProgress.index;
+  } else {
+    uiState.queueIndex += 1;
+  }
+
+  saveState();
+
+  uiState.feedback = {
+    word: activeWord,
+    isCorrect,
+    answer: rawAnswer,
+    masteredNow,
+    completedQueue: uiState.mode !== "study" && uiState.queueIndex >= uiState.queue.length,
+    meta,
+    correctCount,
+    wrongCount
+  };
+
+  renderApp();
+}
+
+function skipCurrentWord() {
+  clearInputError();
+
+  if (uiState.feedback) {
+    finalizeFeedback();
+    return;
+  }
+
+  if (uiState.mode === "study") {
+    const nextProgress = getNextProgress(appState.currentCategory, appState.currentIndex);
+    appState.currentCategory = nextProgress.category;
+    appState.currentIndex = nextProgress.index;
+    saveState();
+    refs.answerInput.value = "";
+    renderApp();
+    focusAnswerInput();
+    return;
+  }
+
+  uiState.queueIndex += 1;
+  refs.answerInput.value = "";
+
+  if (uiState.queueIndex >= uiState.queue.length) {
+    resetTransientStudy();
+    showView("wrongbook");
+    return;
+  }
+
+  renderApp();
+  focusAnswerInput();
+}
+
+function startStudy(progress) {
+  uiState.mode = "study";
+  uiState.queue = [];
+  uiState.queueIndex = 0;
+  uiState.feedback = null;
+
+  const resolved = resolveProgress(progress.category, progress.index);
+  appState.currentCategory = resolved.category;
+  appState.currentIndex = resolved.index;
+  saveState();
+
+  if (refs.answerInput) {
+    refs.answerInput.value = "";
+  }
+  showView("study");
+  renderApp();
+  focusAnswerInput();
+}
+
+function startWrongReview(queue) {
+  if (!queue.length) {
+    showView("wrongbook");
+    return;
+  }
+
+  uiState.mode = "wrong";
+  uiState.queue = queue;
+  uiState.queueIndex = 0;
+  uiState.feedback = null;
+
+  if (refs.answerInput) {
+    refs.answerInput.value = "";
+  }
+  showView("study");
+  renderApp();
+  focusAnswerInput();
+}
+
+function resetTransientStudy() {
+  uiState.feedback = null;
+  if (uiState.mode !== "study") {
+    uiState.mode = "study";
+    uiState.queue = [];
+    uiState.queueIndex = 0;
+  }
+  if (refs.answerInput) {
+    refs.answerInput.value = "";
+  }
+  clearInputError();
+}
+
+function finalizeFeedback() {
+  if (!uiState.feedback) {
+    return;
+  }
+
+  const shouldReturnToWrongbook = uiState.feedback.completedQueue;
+  uiState.feedback = null;
+  clearInputError();
+
+  if (refs.answerInput) {
+    refs.answerInput.value = "";
+  }
+
+  if (shouldReturnToWrongbook) {
+    uiState.mode = "study";
+    uiState.queue = [];
+    uiState.queueIndex = 0;
+    showView("wrongbook");
+    return;
+  }
+
+  renderApp();
+  focusAnswerInput();
+}
+
+function showView(view) {
+  uiState.view = view;
+  refs.views.forEach((section) => {
+    section.classList.toggle("is-active", section.dataset.view === view);
+  });
+  refs.navItems.forEach((item) => {
+    item.classList.toggle("is-active", item.dataset.target === view);
+  });
+  refs.appShell.classList.toggle("is-study", view === "study");
+}
+
+function renderApp() {
+  renderHome();
+  renderStudy();
+  renderWrongbook();
+  renderStats();
+  updateBadges();
+}
+
+function renderHome() {
+  const accuracy = getAccuracyRate();
+  refs.summaryLearned.textContent = appState.learnedWords.length;
+  refs.summaryMastered.textContent = appState.masteredWords.length;
+  refs.summaryWrong.textContent = getWrongWordIds().length;
+  refs.summaryCategory.textContent = appState.currentCategory;
+  refs.wrongCountBadge.textContent = getWrongWordIds().length;
+  refs.accuracyBadge.textContent = `${accuracy}%`;
+
+  const resumeMeta = resolveProgress(appState.currentCategory, appState.currentIndex);
+  const categoryWords = CATEGORY_MAP[resumeMeta.category];
+  refs.resumeNote.textContent = `上次停在 ${resumeMeta.category} · 第 ${resumeMeta.index + 1} / ${categoryWords.length} 题`;
+
+  refs.categoryList.innerHTML = CATEGORY_ORDER.map((category) => {
+    const stats = getCategoryStats(category);
+    const percent = Math.round((stats.learned / stats.total) * 100);
+
+    return `
+      <button class="category-entry" data-category="${category}">
+        <div class="category-entry-head">
+          <div>
+            <div class="category-entry-name">${category}</div>
+            <div class="category-entry-meta">已学 ${stats.learned} / ${stats.total} · 已掌握 ${stats.mastered} · 错题 ${stats.wrong}</div>
+          </div>
+          <span class="mode-chip">${percent}%</span>
+        </div>
+        <div class="mini-progress" aria-hidden="true">
+          <div class="mini-progress-fill" style="width: ${percent}%"></div>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderStudy() {
+  const activeWord = getCurrentWord();
+  if (!activeWord) {
+    return;
+  }
+
+  const meta = uiState.feedback ? uiState.feedback.meta : getCurrentStudyMeta(activeWord);
+  refs.studyModeChip.textContent = meta.modeLabel;
+  refs.studyCategoryTitle.textContent = meta.category;
+  refs.studyQuestionText.textContent = meta.progressText;
+  refs.studyProgressFill.style.width = `${meta.progressPercent}%`;
+  refs.studyMeaning.textContent = activeWord.meaning;
+  refs.studyTip.textContent = activeWord.tip;
+
+  const hasFeedback = Boolean(uiState.feedback);
+  refs.answerInput.disabled = hasFeedback;
+  refs.skipBtn.disabled = hasFeedback;
+  refs.skipBtn.textContent = hasFeedback ? "请查看反馈" : "跳过";
+  refs.submitBtn.textContent = hasFeedback ? (uiState.feedback.completedQueue ? "返回错题本" : "下一题") : "提交";
+
+  if (!hasFeedback) {
+    refs.feedbackCard.classList.add("is-hidden");
+    refs.feedbackCard.classList.remove("is-success", "is-error");
+    clearInputError();
+    return;
+  }
+
+  const feedback = uiState.feedback;
+  refs.feedbackCard.classList.remove("is-hidden");
+  refs.feedbackCard.classList.toggle("is-success", feedback.isCorrect);
+  refs.feedbackCard.classList.toggle("is-error", !feedback.isCorrect);
+  refs.feedbackTitle.textContent = feedback.isCorrect ? "回答正确！" : "回答错误";
+  refs.feedbackWord.textContent = feedback.word.word;
+  refs.feedbackDesc.textContent = `${feedback.word.meaning}｜${feedback.word.tip}`;
+  refs.feedbackExample.textContent = feedback.word.example;
+
+  if (feedback.isCorrect) {
+    const masteredText = feedback.masteredNow ? "，已加入掌握词库" : "";
+    refs.feedbackNote.textContent = `你已经答对 ${feedback.correctCount} 次${masteredText}。`;
+  } else {
+    refs.feedbackNote.textContent = `你的答案：${feedback.answer}，该词已加入错题本，累计错 ${feedback.wrongCount} 次。`;
+  }
+}
+
+function renderWrongbook() {
+  const wrongIds = getWrongQueue();
+  const masteredWrongCount = wrongIds.filter((id) => appState.masteredWords.includes(id)).length;
+
+  refs.wrongTotal.textContent = wrongIds.length;
+  refs.wrongMastered.textContent = masteredWrongCount;
+  refs.reviewAllWrongBtn.disabled = wrongIds.length === 0;
+  refs.clearMasteredBtn.disabled = masteredWrongCount === 0;
+
+  if (!wrongIds.length) {
+    refs.wrongList.innerHTML = `
+      <section class="card empty-state">
+        <h3>当前没有错题</h3>
+        <p>继续去闯关吧，拼错的单词会自动收录到这里。</p>
+        <button class="btn btn-primary" data-goto-home>去首页开始学习</button>
+      </section>
+    `;
+    return;
+  }
+
+  refs.wrongList.innerHTML = wrongIds.map((id) => {
+    const word = WORD_BY_ID[id];
+    const wrongCount = getWrongCount(id);
+    const isMastered = appState.masteredWords.includes(id);
+
+    return `
+      <article class="card wrong-item">
+        <div class="wrong-item-head">
+          <div>
+            <div class="wrong-item-title">${word.meaning}</div>
+            <div class="wrong-item-meta">${word.word} · ${word.category}</div>
+          </div>
+          <span class="wrong-tag ${isMastered ? "is-mastered" : ""}">
+            ${isMastered ? "已掌握" : `错 ${wrongCount} 次`}
+          </span>
+        </div>
+        <div class="wrong-item-meta">提示：${word.tip}</div>
+        <div class="wrong-item-actions">
+          <button class="btn btn-secondary" data-practice-id="${id}">再练一次</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderStats() {
+  const accuracy = getAccuracyRate();
+  const completion = Math.round((appState.masteredWords.length / WORDS.length) * 100);
+  const degree = Math.round((completion / 100) * 360);
+
+  refs.statsTotalWords.textContent = WORDS.length;
+  refs.statsLearnedWords.textContent = appState.learnedWords.length;
+  refs.statsWrongWords.textContent = getWrongWordIds().length;
+  refs.statsStreak.textContent = `${appState.streak || 0}天`;
+  refs.completionRate.textContent = `${completion}%`;
+  refs.statsMasteredWords.textContent = `${appState.masteredWords.length} / ${WORDS.length}`;
+  refs.statsAccuracy.textContent = `${accuracy}%`;
+  refs.statsCurrentCategory.textContent = appState.currentCategory;
+  refs.completionRing.style.background = `conic-gradient(var(--primary) 0deg, var(--primary) ${degree}deg, rgba(47, 122, 229, 0.12) ${degree}deg 360deg)`;
+
+  refs.statsCategoryList.innerHTML = CATEGORY_ORDER.map((category) => {
+    const stats = getCategoryStats(category);
+    const percent = Math.round((stats.mastered / stats.total) * 100);
+
+    return `
+      <div class="category-progress-item">
+        <div class="category-progress-head">
+          <div class="category-progress-name">${category}</div>
+          <div class="category-progress-meta">${stats.mastered} / ${stats.total}</div>
+        </div>
+        <div class="category-progress-track" aria-hidden="true">
+          <div class="category-progress-fill" style="width: ${percent}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateBadges() {
+  const wrongCount = getWrongWordIds().length;
+  refs.navWrongBadge.textContent = wrongCount;
+  refs.navWrongBadge.classList.toggle("is-hidden", wrongCount === 0);
+}
+
+function getCurrentWord() {
+  if (uiState.feedback) {
+    return uiState.feedback.word;
+  }
+
+  if (uiState.mode === "wrong") {
+    return WORD_BY_ID[uiState.queue[uiState.queueIndex]];
+  }
+
+  ensureProgressValid();
+  return CATEGORY_MAP[appState.currentCategory][appState.currentIndex];
+}
+
+function getCurrentStudyMeta(word) {
+  if (uiState.mode === "wrong") {
+    const total = uiState.queue.length || 1;
+    const position = uiState.queueIndex + 1;
+    return {
+      modeLabel: "错题复习",
+      category: word.category,
+      progressText: `第 ${position} / ${total} 题`,
+      progressPercent: Math.round((position / total) * 100)
+    };
+  }
+
+  const wordsInCategory = CATEGORY_MAP[appState.currentCategory];
+  const position = appState.currentIndex + 1;
+  return {
+    modeLabel: "分类闯关",
+    category: appState.currentCategory,
+    progressText: `第 ${position} / ${wordsInCategory.length} 题`,
+    progressPercent: Math.round((position / wordsInCategory.length) * 100)
+  };
+}
+
+function getNextProgress(category, index) {
+  let categoryIndex = CATEGORY_ORDER.indexOf(category);
+  let nextIndex = index + 1;
+
+  if (categoryIndex < 0) {
+    return { category: CATEGORY_ORDER[0], index: 0 };
+  }
+
+  const wordsInCategory = CATEGORY_MAP[CATEGORY_ORDER[categoryIndex]];
+  if (nextIndex < wordsInCategory.length) {
+    return { category: CATEGORY_ORDER[categoryIndex], index: nextIndex };
+  }
+
+  categoryIndex += 1;
+  if (categoryIndex >= CATEGORY_ORDER.length) {
+    return { category: CATEGORY_ORDER[0], index: 0 };
+  }
+
+  return { category: CATEGORY_ORDER[categoryIndex], index: 0 };
+}
+
+function resolveProgress(category, index) {
+  let categoryIndex = CATEGORY_ORDER.indexOf(category);
+  if (categoryIndex < 0) {
+    categoryIndex = 0;
+  }
+
+  let safeIndex = Number.isInteger(index) ? index : Number(index);
+  if (!Number.isFinite(safeIndex) || safeIndex < 0) {
+    safeIndex = 0;
+  }
+
+  const currentWords = CATEGORY_MAP[CATEGORY_ORDER[categoryIndex]];
+  if (safeIndex >= currentWords.length) {
+    safeIndex = 0;
+  }
+
+  return {
+    category: CATEGORY_ORDER[categoryIndex],
+    index: safeIndex
+  };
+}
+
+function ensureProgressValid() {
+  const resolved = resolveProgress(appState.currentCategory, appState.currentIndex);
+  appState.currentCategory = resolved.category;
+  appState.currentIndex = resolved.index;
+}
+
+function markWordLearned(id) {
+  if (!appState.learnedWords.includes(id)) {
+    appState.learnedWords.push(id);
+  }
+}
+
+function updateRecord(id, isCorrect) {
+  const record = appState.records[id] || { correct: 0, wrong: 0 };
+
+  if (isCorrect) {
+    record.correct += 1;
+    if (record.correct >= MASTERED_THRESHOLD && !appState.masteredWords.includes(id)) {
+      appState.masteredWords.push(id);
+    }
+  } else {
+    record.wrong += 1;
+    appState.wrongWords[id] = (appState.wrongWords[id] || 0) + 1;
+  }
+
+  appState.records[id] = record;
+}
+
+function getCategoryStats(category) {
+  const ids = CATEGORY_MAP[category].map((item) => item.id);
+  return {
+    total: ids.length,
+    learned: ids.filter((id) => appState.learnedWords.includes(id)).length,
+    mastered: ids.filter((id) => appState.masteredWords.includes(id)).length,
+    wrong: ids.filter((id) => appState.wrongWords[id]).length
+  };
+}
+
+function getWrongWordIds() {
+  return Object.keys(appState.wrongWords)
+    .map((id) => Number(id))
+    .filter((id) => WORD_BY_ID[id]);
+}
+
+function getWrongQueue() {
+  return getWrongWordIds().sort((left, right) => {
+    const countGap = getWrongCount(right) - getWrongCount(left);
+    if (countGap !== 0) {
+      return countGap;
+    }
+    return left - right;
+  });
+}
+
+function getWrongCount(id) {
+  return appState.wrongWords[id] || 0;
+}
+
+function getCorrectCount(id) {
+  return (appState.records[id] && appState.records[id].correct) || 0;
+}
+
+function getAccuracyRate() {
+  const totalAttempts = Object.values(appState.records).reduce((total, record) => {
+    return total + record.correct + record.wrong;
+  }, 0);
+  if (!totalAttempts) {
+    return 0;
+  }
+
+  const totalCorrect = Object.values(appState.records).reduce((total, record) => {
+    return total + record.correct;
+  }, 0);
+  return Math.round((totalCorrect / totalAttempts) * 100);
+}
+
+function clearMasteredWrongWords() {
+  getWrongWordIds().forEach((id) => {
+    if (appState.masteredWords.includes(id)) {
+      delete appState.wrongWords[id];
+    }
+  });
+
+  saveState();
+  renderApp();
+}
+
+function updateDailyStreak() {
+  const today = getDateKey(new Date());
+  const lastStudyDate = appState.lastStudyDate;
+
+  if (lastStudyDate === today) {
+    return;
+  }
+
+  if (!lastStudyDate) {
+    appState.streak = 1;
+    appState.lastStudyDate = today;
+    return;
+  }
+
+  const diffDays = getDayDiff(lastStudyDate, today);
+  appState.streak = diffDays === 1 ? (appState.streak || 0) + 1 : 1;
+  appState.lastStudyDate = today;
+}
+
+function getDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getDayDiff(from, to) {
+  const fromTime = new Date(`${from}T00:00:00`).getTime();
+  const toTime = new Date(`${to}T00:00:00`).getTime();
+  return Math.round((toTime - fromTime) / 86400000);
+}
+
+function normalizeText(value) {
+  return value.trim().toLowerCase();
+}
+
+function setInputError(message) {
+  refs.inputHelp.textContent = message;
+  refs.inputHelp.classList.add("is-error");
+  refs.answerInput.classList.add("is-error");
+}
+
+function clearInputError() {
+  refs.inputHelp.textContent = "输入会自动忽略大小写和前后空格。";
+  refs.inputHelp.classList.remove("is-error");
+  refs.answerInput.classList.remove("is-error");
+}
+
+function focusAnswerInput() {
+  if (uiState.view === "study" && !uiState.feedback) {
+    refs.answerInput.focus();
+  }
+}
+
+function createInitialState() {
+  return {
+    currentCategory: CATEGORY_ORDER[0],
+    currentIndex: 0,
+    learnedWords: [],
+    masteredWords: [],
+    wrongWords: {},
+    records: {},
+    streak: 0,
+    lastStudyDate: ""
+  };
+}
+
+function loadState() {
+  const initialState = createInitialState();
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return initialState;
+    }
+
+    const parsed = JSON.parse(raw);
+    return sanitizeState(parsed, initialState);
+  } catch (error) {
+    return initialState;
+  }
+}
+
+function saveState() {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (error) {
+    return;
+  }
+}
+
+function sanitizeState(rawState, initialState) {
+  const safeState = { ...initialState };
+  const learnedWords = normalizeIdArray(rawState.learnedWords);
+  const masteredWords = normalizeIdArray(rawState.masteredWords);
+
+  safeState.currentCategory = CATEGORY_ORDER.includes(rawState.currentCategory)
+    ? rawState.currentCategory
+    : initialState.currentCategory;
+  safeState.currentIndex = Number.isFinite(rawState.currentIndex)
+    ? Math.max(0, Math.floor(rawState.currentIndex))
+    : initialState.currentIndex;
+  safeState.learnedWords = learnedWords;
+  safeState.masteredWords = masteredWords.filter((id) => learnedWords.includes(id));
+  safeState.wrongWords = sanitizeWrongWords(rawState.wrongWords);
+  safeState.records = sanitizeRecords(rawState.records);
+  safeState.streak = Number.isFinite(rawState.streak) ? Math.max(0, Math.floor(rawState.streak)) : 0;
+  safeState.lastStudyDate = typeof rawState.lastStudyDate === "string" ? rawState.lastStudyDate : "";
+
+  return safeState;
+}
+
+function normalizeIdArray(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return [...new Set(
+    value
+      .map((item) => Number(item))
+      .filter((id) => WORD_BY_ID[id])
+  )];
+}
+
+function sanitizeWrongWords(value) {
+  const safeMap = {};
+  if (!value || typeof value !== "object") {
+    return safeMap;
+  }
+
+  Object.entries(value).forEach(([id, count]) => {
+    const numericId = Number(id);
+    const numericCount = Number(count);
+    if (WORD_BY_ID[numericId] && Number.isFinite(numericCount) && numericCount > 0) {
+      safeMap[numericId] = Math.floor(numericCount);
+    }
+  });
+
+  return safeMap;
+}
+
+function sanitizeRecords(value) {
+  const safeRecords = {};
+  if (!value || typeof value !== "object") {
+    return safeRecords;
+  }
+
+  Object.entries(value).forEach(([id, record]) => {
+    const numericId = Number(id);
+    if (!WORD_BY_ID[numericId] || !record || typeof record !== "object") {
+      return;
+    }
+
+    const correct = Number.isFinite(record.correct) ? Math.max(0, Math.floor(record.correct)) : 0;
+    const wrong = Number.isFinite(record.wrong) ? Math.max(0, Math.floor(record.wrong)) : 0;
+    safeRecords[numericId] = { correct, wrong };
+  });
+
+  return safeRecords;
+}
+
+  </script>
+</body>
+</html>

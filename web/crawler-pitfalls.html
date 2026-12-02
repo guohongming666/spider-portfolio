@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爬虫新手血泪史 - 问题排查手册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+        #searchInput {
+            width: 600px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        #searchBtn {
+            padding: 12px 25px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        #searchBtn:hover {
+            background-color: #2980b9;
+        }
+        .problem-item {
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .problem-title {
+            font-size: 18px;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .reason, .solve {
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        .reason span {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .solve span {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .empty-tip {
+            text-align: center;
+            font-size: 16px;
+            color: #999;
+            padding: 40px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>爬虫新手血泪史 · 问题排查汇总（50条）</h1>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="请输入问题关键词：库报错、403、json、xpath、乱码、空数据、解释器、被封、文件保存">
+            <button id="searchBtn">搜索问题</button>
+        </div>
+
+        <div class="empty-tip" id="emptyTip">未匹配到相关问题，请更换关键词重试</div>
+
+        <div id="problemList">
+
+            <!-- 1 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：运行代码提示 No module named 'requests'</div>
+                <div class="reason"><span>出现原因：</span>requests 库没有安装，或者 Python 解释器选择错误</div>
+                <div class="solve"><span>解决方法：</span>1. 终端执行 pip install requests；2. 检查编辑器选择的解释器是否与安装库的解释器一致</div>
+            </div>
+
+            <!-- 2 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：库明明安装了，运行依然提示找不到模块</div>
+                <div class="reason"><span>出现原因：</span>电脑存在多个 Python 版本，解释器不对应</div>
+                <div class="solve"><span>解决方法：</span>在编辑器里重新选择正确的解释器；或用 python -m pip install 安装</div>
+            </div>
+
+            <!-- 3 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：请求时混淆 GET 和 POST，导致返回空或报错</div>
+                <div class="reason"><span>出现原因：</span>接口只允许 POST，你用 GET；或只允许 GET，你用 POST</div>
+                <div class="solve"><span>解决方法：</span>打开浏览器抓包，查看请求方法，严格按照抓包结果使用</div>
+            </div>
+
+            <!-- 4 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回结果是 JSON，但用 xpath 解析报错</div>
+                <div class="reason"><span>出现原因：</span>JSON 是纯文本，不是 HTML，不能用 XPath</div>
+                <div class="solve"><span>解决方法：</span>用 response.json() 转成字典，再用键取值</div>
+            </div>
+
+            <!-- 5 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回是 HTML，却用 json() 解析，报错</div>
+                <div class="reason"><span>出现原因：</span>把网页当 JSON 解析</div>
+                <div class="solve"><span>解决方法：</span>使用 XPath 或 BeautifulSoup 解析 HTML</div>
+            </div>
+
+            <!-- 6 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取图片/视频报错，提示编码问题</div>
+                <div class="reason"><span>出现原因：</span>图片是二进制，不能用文本方式保存</div>
+                <div class="solve"><span>解决方法：</span>用 response.content 获取二进制，以 'wb' 模式保存</div>
+            </div>
+
+            <!-- 7 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：代码运行成功，但获取到的数据为空</div>
+                <div class="reason"><span>出现原因：</span>页面是动态加载（AJAX），requests 只能拿静态源码</div>
+                <div class="solve"><span>解决方法：</span>抓包找真实接口；或用 Selenium 加载页面</div>
+            </div>
+
+            <!-- 8 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：XPath 复制粘贴后，定位不到内容</div>
+                <div class="reason"><span>出现原因：</span>浏览器复制的 XPath 带索引，结构不一致</div>
+                <div class="solve"><span>解决方法：</span>手写相对路径 XPath，不要直接复制浏览器绝对路径</div>
+            </div>
+
+            <!-- 9 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回 404 Not Found 错误</div>
+                <div class="reason"><span>出现原因：</span>URL 地址错误；或接口已失效；或路径权限不足</div>
+                <div class="solve"><span>解决方法：</span>核对 URL 是否正确；重新抓包；检查接口是否变动</div>
+            </div>
+
+            <!-- 10 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回 403 Forbidden 被禁止访问</div>
+                <div class="reason"><span>出现原因：</span>无请求头；无 Referer；无 Cookie；被识别为爬虫</div>
+                <div class="solve"><span>解决方法：</span>添加 User-Agent、Referer、Cookie 请求头</div>
+            </div>
+
+            <!-- 11 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回 500 服务器错误</div>
+                <div class="reason"><span>出现原因：</span>请求参数缺失；参数格式错误；服务器异常</div>
+                <div class="solve"><span>解决方法：</span>核对参数、请求头、请求方法是否与抓包一致</div>
+            </div>
+
+            <!-- 12 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：请求超时，提示 Timeout 错误</div>
+                <div class="reason"><span>出现原因：</span>网络差；服务器响应慢；URL 无法访问</div>
+                <div class="solve"><span>解决方法：</span>添加 timeout 参数；增加重试；检查网络</div>
+            </div>
+
+            <!-- 13 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：中文乱码，显示为菱形问号</div>
+                <div class="reason"><span>出现原因：</span>编码不匹配，未指定 utf-8/gbk</div>
+                <div class="solve"><span>解决方法：</span>response.encoding = 'utf-8' 或 apparent_encoding</div>
+            </div>
+
+            <!-- 14 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：JSON 解析报错：json.decoder.JSONDecodeError</div>
+                <div class="reason"><span>出现原因：</span>返回不是标准 JSON；可能是 HTML/错误页面</div>
+                <div class="solve"><span>解决方法：</span>打印 response.text 查看真实内容</div>
+            </div>
+
+            <!-- 15 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：字典取值报错 KeyError</div>
+                <div class="reason"><span>出现原因：</span>键名错误；数据结构变了；返回为空</div>
+                <div class="solve"><span>解决方法：</span>打印完整数据，核对键名；加判断</div>
+            </div>
+
+            <!-- 16 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：列表取值报错 IndexError 索引越界</div>
+                <div class="reason"><span>出现原因：</span>列表为空；索引写太大；数据未获取到</div>
+                <div class="solve"><span>解决方法：</span>判断列表长度后再取值；捕获异常</div>
+            </div>
+
+            <!-- 17 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：保存文件时报错：PermissionError</div>
+                <div class="reason"><span>出现原因：</span>文件被打开；权限不足；路径错误</div>
+                <div class="solve"><span>解决方法：</span>关闭文件；用管理员运行；检查路径</div>
+            </div>
+
+            <!-- 18 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：with open 保存文件中文乱码</div>
+                <div class="reason"><span>出现原因：</span>未指定 encoding='utf-8'</div>
+                <div class="solve"><span>解决方法：</span>open('xxx.txt','w',encoding='utf-8')</div>
+            </div>
+
+            <!-- 19 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取一段时间后 IP 被封</div>
+                <div class="reason"><span>出现原因：</span>请求太快；无延时；访问频繁</div>
+                <div class="solve"><span>解决方法：</span>加 time.sleep 随机延时；使用代理IP</div>
+            </div>
+
+            <!-- 20 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 No module named 'lxml'</div>
+                <div class="reason"><span>出现原因：</span>lxml 解析库未安装</div>
+                <div class="solve"><span>解决方法：</span>pip install lxml</div>
+            </div>
+
+            <!-- 21 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 No module named 'bs4'</div>
+                <div class="reason"><span>出现原因：</span>未安装 BeautifulSoup4</div>
+                <div class="solve"><span>解决方法：</span>pip install beautifulsoup4</div>
+            </div>
+
+            <!-- 22 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：请求时提示 SSL 证书错误</div>
+                <div class="reason"><span>出现原因：</span>网站证书不合法；环境缺少证书</div>
+                <div class="solve"><span>解决方法：</span>添加 verify=False 参数关闭验证</div>
+            </div>
+
+            <!-- 23 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：POST 请求提交后无数据返回</div>
+                <div class="reason"><span>出现原因：</span>未带 data/json 参数；格式错误</div>
+                <div class="solve"><span>解决方法：</span>按接口要求传 data 或 json 参数</div>
+            </div>
+
+            <!-- 24 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：接口需要登录才能爬取，返回未登录</div>
+                <div class="reason"><span>出现原因：</span>未携带有效 Cookie</div>
+                <div class="solve"><span>解决方法：</span>浏览器复制 Cookie 放入请求头</div>
+            </div>
+
+            <!-- 25 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：XPath 获取到的内容带多余空格、换行</div>
+                <div class="reason"><span>出现原因：</span>网页源码自带格式</div>
+                <div class="solve"><span>解决方法：</span>用 strip() 去除空格</div>
+            </div>
+
+            <!-- 26 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：代码在自己电脑能运行，换电脑就报错</div>
+                <div class="reason"><span>出现原因：</span>库未安装；解释器不一致；路径问题</div>
+                <div class="solve"><span>解决方法：</span>导出依赖并安装；统一解释器</div>
+            </div>
+
+            <!-- 27 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：文件保存成功，但打开是空的</div>
+                <div class="reason"><span>出现原因：</span>数据未写入；变量为空；路径错误</div>
+                <div class="solve"><span>解决方法：</span>打印变量确认有数据；检查写入逻辑</div>
+            </div>
+
+            <!-- 28 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取的数据重复</div>
+                <div class="reason"><span>出现原因：</span>循环重复；翻页重复；未去重</div>
+                <div class="solve"><span>解决方法：</span>用集合去重；记录已爬取 URL</div>
+            </div>
+
+            <!-- 29 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：URL 拼接错误，导致请求失败</div>
+                <div class="reason"><span>出现原因：</span>缺少 http/https；路径拼接错误</div>
+                <div class="solve"><span>解决方法：</span>打印 URL 检查是否完整</div>
+            </div>
+
+            <!-- 30 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 NameError: name 'xxx' is not defined</div>
+                <div class="reason"><span>出现原因：</span>变量未定义；库未导入；拼写错误</div>
+                <div class="solve"><span>解决方法：</span>检查拼写；确认导入；定义变量</div>
+            </div>
+
+            <!-- 31 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 SyntaxError 语法错误</div>
+                <div class="reason"><span>出现原因：</span>中英文符号；缩进错误；括号不匹配</div>
+                <div class="solve"><span>解决方法：</span>全部使用英文符号；检查缩进</div>
+            </div>
+
+            <!-- 32 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬虫只能爬第一页，翻页失败</div>
+                <div class="reason"><span>出现原因：</span>page 参数未变；URL 未更新；Cookie 限制</div>
+                <div class="solve"><span>解决方法：</span>循环修改 page 参数；重新构造 URL</div>
+            </div>
+
+            <!-- 33 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：返回数据加密，看不懂内容</div>
+                <div class="reason"><span>出现原因：</span>网站做了 JS 加密/参数签名</div>
+                <div class="solve"><span>解决方法：</span>抓包分析加密逻辑；或用 Selenium 获取渲染后结果</div>
+            </div>
+
+            <!-- 34 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 IndentationError 缩进错误</div>
+                <div class="reason"><span>出现原因：</span>空格与 Tab 混用；缩进不对齐</div>
+                <div class="solve"><span>解决方法：</span>统一用 4 个空格；开启显示缩进符号</div>
+            </div>
+
+            <!-- 35 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：图片能爬但打不开，显示损坏</div>
+                <div class="reason"><span>出现原因：</span>用 text 获取；保存模式不是 wb</div>
+                <div class="solve"><span>解决方法：</span>用 content 获取二进制；wb 模式保存</div>
+            </div>
+
+            <!-- 36 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：循环只执行一次就停止</div>
+                <div class="reason"><span>出现原因：</span>break 放错位置；条件错误；异常退出</div>
+                <div class="solve"><span>解决方法：</span>检查循环逻辑；添加异常捕获</div>
+            </div>
+
+            <!-- 37 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 TypeError 类型错误</div>
+                <div class="reason"><span>出现原因：</span>把字符串当列表；把 None 当字典</div>
+                <div class="solve"><span>解决方法：</span>打印类型；判断后再操作</div>
+            </div>
+
+            <!-- 38 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：请求头里的 Cookie 复制后失效</div>
+                <div class="reason"><span>出现原因：</span>Cookie 过期；登录状态失效</div>
+                <div class="solve"><span>解决方法：</span>重新登录复制新 Cookie</div>
+            </div>
+
+            <!-- 39 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 ConnectionError 连接失败</div>
+                <div class="reason"><span>出现原因：</span>无网络；域名无法解析；被防火墙拦截</div>
+                <div class="solve"><span>解决方法：</span>检查网络；切换 DNS；关闭代理</div>
+            </div>
+
+            <!-- 40 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：Selenium 打开浏览器闪退</div>
+                <div class="reason"><span>出现原因：</span>驱动版本不匹配；代码执行完自动关闭</div>
+                <div class="solve"><span>解决方法：</span>下载对应版本驱动；添加 detach 选项</div>
+            </div>
+
+            <!-- 41 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：Selenium 定位不到元素</div>
+                <div class="reason"><span>出现原因：</span>元素未加载；iframe 嵌套；选择器错误</div>
+                <div class="solve"><span>解决方法：</span>添加等待；切换 iframe；修正选择器</div>
+            </div>
+
+            <!-- 42 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：文件路径报错，找不到文件</div>
+                <div class="reason"><span>出现原因：</span>中文路径；相对路径错误；转义字符</div>
+                <div class="solve"><span>解决方法：</span>使用英文路径；加 r''；使用绝对路径</div>
+            </div>
+
+            <!-- 43 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取的数据少了一部分</div>
+                <div class="reason"><span>出现原因：</span>接口分页；只请求一页；循环提前结束</div>
+                <div class="solve"><span>解决方法：</span>遍历所有页码；检查循环范围</div>
+            </div>
+
+            <!-- 44 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：提示 AttributeError 属性错误</div>
+                <div class="reason"><span>出现原因：</span>变量是 None；调用了不存在的方法</div>
+                <div class="solve"><span>解决方法：</span>判断变量是否为空；检查方法名</div>
+            </div>
+
+            <!-- 45 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：POST 请求需要传 form 表单但传成 json</div>
+                <div class="reason"><span>出现原因：</span>接口格式不匹配</div>
+                <div class="solve"><span>解决方法：</span>使用 data= 传表单，不要用 json=</div>
+            </div>
+
+            <!-- 46 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取时出现验证码，无法继续</div>
+                <div class="reason"><span>出现原因：</span>访问频繁触发验证</div>
+                <div class="solve"><span>解决方法：</span>降低速度；使用代理；手动打码</div>
+            </div>
+
+            <!-- 47 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：导入自己写的 py 文件提示找不到模块</div>
+                <div class="reason"><span>出现原因：</span>路径不在解释器搜索范围</div>
+                <div class="solve"><span>解决方法：</span>把文件放在同一级目录；添加路径</div>
+            </div>
+
+            <!-- 48 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：with open 打开文件报错 FileNotFound</div>
+                <div class="reason"><span>出现原因：</span>文件不存在；路径写错</div>
+                <div class="solve"><span>解决方法：</span>检查路径；先判断文件是否存在</div>
+            </div>
+
+            <!-- 49 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：爬取速度太慢，效率低</div>
+                <div class="reason"><span>出现原因：</span>sleep 太长；单线程；无并发</div>
+                <div class="solve"><span>解决方法：</span>合理控制延时；使用多线程/异步</div>
+            </div>
+
+            <!-- 50 -->
+            <div class="problem-item">
+                <div class="problem-title">问题：所有代码都对，但就是爬取不到数据</div>
+                <div class="reason"><span>出现原因：</span>网站强反爬；参数签名；IP 黑名单</div>
+                <div class="solve"><span>解决方法：</span>使用 Selenium；降低请求频率；使用代理池</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const problemList = document.getElementById('problemList');
+        const emptyTip = document.getElementById('emptyTip');
+        const items = document.querySelectorAll('.problem-item');
+
+        function searchProblem() {
+            let keyword = searchInput.value.trim().toLowerCase();
+            let hasResult = false;
+            items.forEach(item => {
+                if (item.innerText.toLowerCase().includes(keyword)) {
+                    item.style.display = 'block';
+                    hasResult = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            emptyTip.style.display = hasResult ? 'none' : 'block';
+            problemList.style.display = hasResult ? 'block' : 'none';
+        }
+
+        searchBtn.addEventListener('click', searchProblem);
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') searchProblem();
+        });
+    </script>
+</body>
+</html>

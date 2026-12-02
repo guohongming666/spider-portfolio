@@ -26,6 +26,15 @@
 
 与上面的作品集不同，这些是学习过程中拆解单一采集手法的小练习（静态解析 / 接口调用 / 浏览器驱动），每项都附了任务文档与示例输出数据。详见 [practice/README.md](practice/README.md)。
 
+## AI 工具流水线
+
+`ai-tools/` 目录下是两条「一键」流水线：
+
+- **01 一键批量运行**：北京房租数据采集（DrissionPage）→ pandas 分析 + PDF 报告 → pyecharts 交互可视化，附一次完整运行的产出（xlsx / PDF / PNG / HTML）。
+- **02 一键爆款复刻**：抖音视频下载 → OpenCV 抽帧 → RunningHub 图生视频重绘 → 按音频对齐拼接成片，四段式 AIGC 视频流水线。
+
+详见 [ai-tools/README.md](ai-tools/README.md)。
+
 ## 环境要求
 
 - Python 3.10+
@@ -87,5 +96,6 @@ Chaojiying_Client('YOUR_USERNAME', 'YOUR_PASSWORD', 'YOUR_SOFT_ID')
 ├── 11考研数据可视化/      考研数据可视化绘图.py、考研数据动态图表.py、数据 CSV 与 HTML
 ├── 12兼职岗位数据分析/    生成可视化大屏.py、岗位数据 CSV、大屏 HTML、对比分析报告
 ├── 13贝壳二手房数据获取/  贝壳二手房数据获取.py、tools/
-└── practice/              11 个爬虫练习项目（博客园/古文岛/微博/豆瓣/股票等，见 practice/README.md）
+├── practice/              11 个爬虫练习项目（博客园/古文岛/微博/豆瓣/股票等，见 practice/README.md）
+└── ai-tools/              2 条 AI 工具流水线（房租数据流水线、AIGC 视频复刻，见 ai-tools/README.md）
 ```

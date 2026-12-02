@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 本地凭据 / Cookie，绝不入库
+cuncookies.json
+cookies.json
+cookie*.json
+.env
+*.env
+config.local.*
+
+# 运行输出
+output/
+downloads/
+*.log
